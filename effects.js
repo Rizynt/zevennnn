@@ -195,7 +195,7 @@
     var targets = Array.prototype.slice.call(
       document.querySelectorAll(
         '.hero-kicker, .hero-title, .hero-subtitle, .hero-cta-row .btn,' +
-        '.social-card, .copy-email-btn, .section-eyebrow, .section-title,' +
+        '.social-card, .section-eyebrow, .section-title,' +
         '.focus-panel, .portrait-frame, .about-prose p, .marquee-section, .footer-copy'
       )
     ).filter(function (el) {

@@ -569,27 +569,6 @@
   });
 
   /* ------------------------------------------------------------------------
-     11. EMAIL COPY
-     ------------------------------------------------------------------------ */
-  var copyBtn = document.getElementById('copy-email-btn');
-  var copyStatus = document.getElementById('copy-status');
-
-  if (copyBtn && copyStatus) {
-    copyBtn.addEventListener('click', function () {
-      var email = copyBtn.getAttribute('data-email');
-      if (!email) return;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(email).then(
-          function () { copyStatus.textContent = 'Alamat email disalin: ' + email; },
-          function () { copyStatus.textContent = 'Email Zharif: ' + email; }
-        );
-      } else {
-        copyStatus.textContent = 'Email Zharif: ' + email;
-      }
-    });
-  }
-
-  /* ------------------------------------------------------------------------
      12. ABOUT PHOTO SKELETON
      ------------------------------------------------------------------------ */
   var aboutFrame = document.getElementById('about-photo-frame');

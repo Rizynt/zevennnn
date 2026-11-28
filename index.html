@@ -54,7 +54,6 @@
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
             </svg>
-            <span>Cerah</span>
           </button>
           <button
             type="button"
@@ -66,7 +65,6 @@
             <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
-            <span>Gelap</span>
           </button>
         </div>
       </div>
@@ -165,35 +163,24 @@
             <span class="social-action" aria-hidden="true">Kunjungi</span>
           </a>
 
-          <div class="social-card-group">
-            <a
-              class="social-card btn-anim"
-              data-motion-card
-              href="mailto:zharifasyam37@gmail.com"
-              aria-label="Kirim email ke zharifasyam37@gmail.com"
-            >
-              <span class="social-icon-wrap" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                </svg>
-              </span>
-              <span class="social-meta">
-                <span class="social-name">Email</span>
-                <span class="social-handle">zharifasyam37@gmail.com</span>
-              </span>
-              <span class="social-action" aria-hidden="true">Kirim</span>
-            </a>
-            <button
-              type="button"
-              class="copy-email-btn btn-anim"
-              id="copy-email-btn"
-              data-email="zharifasyam37@gmail.com"
-              aria-label="Salin alamat email zharifasyam37@gmail.com"
-            >
-              Salin Email
-            </button>
-          </div>
+          <a
+            class="social-card btn-anim"
+            data-motion-card
+            href="mailto:zharifasyam37@gmail.com"
+            aria-label="Kirim email ke zharifasyam37@gmail.com"
+          >
+            <span class="social-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </span>
+            <span class="social-meta">
+              <span class="social-name">Email</span>
+              <span class="social-handle">zharifasyam37@gmail.com</span>
+            </span>
+            <span class="social-action" aria-hidden="true">Kirim</span>
+          </a>
 
           <a
             class="social-card btn-anim"
@@ -313,24 +300,7 @@
         </div>
 
         <aside class="about-media" aria-label="Foto Zharif Asyam Ghani">
-          <figure class="portrait-frame" data-motion-card id="about-photo-frame">
-            <div class="photo-skeleton skeleton-shimmer" id="about-photo-skeleton" aria-hidden="true"></div>
-            <img
-              src="assets/zharif-about.jpg"
-              alt="Zharif Asyam Ghani duduk di bangku taman kota pada malam hari"
-              width="768"
-              height="1024"
-              loading="lazy"
-              decoding="async"
-              id="about-photo"
-              class="about-photo"
-            >
-            <div class="photo-error" id="about-photo-error" hidden>
-              <p>Foto gagal dimuat. Periksa berkas gambar lalu coba lagi.</p>
-              <button type="button" class="btn btn-outline btn-anim" id="retry-photo-btn">Muat Ulang Foto</button>
-            </div>
-            <figcaption class="portrait-caption">Zharif Asyam Ghani, Semarang</figcaption>
-          </figure>
+          <div class="about-lanyard" id="lanyard-mount"></div>
         </aside>
       </div>
     </section>
@@ -355,4 +325,5 @@
   <script src="pill-nav.js" defer></script>
   <script src="script.js" defer></script>
   <script src="effects.js" defer></script>
+  <script src="lanyard.js" type="module"></script>
 </body>
