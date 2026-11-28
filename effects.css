@@ -1,0 +1,273 @@
+/* ==========================================================================
+   effects.css — Efek scroll & animasi pergantian tema (cerah/gelap)
+   Dimuat setelah styles.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SCROLL PROGRESS BAR
+   -------------------------------------------------------------------------- */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 200;
+  background: linear-gradient(90deg, var(--accent), var(--ink));
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   2. HEADER: bayangan halus setelah di-scroll
+   -------------------------------------------------------------------------- */
+.site-header {
+  transition: box-shadow 0.35s ease, background-color 0.35s ease;
+}
+
+.site-header.is-scrolled {
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   3. MARQUEE (mengikuti scroll)
+   -------------------------------------------------------------------------- */
+.marquee-section {
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 2rem) 0;
+  border-block: 1px solid var(--border-subtle);
+  background-color: rgba(var(--bg-rgb), 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.marquee-row {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee-row + .marquee-row {
+  margin-top: 0.35rem;
+}
+
+.marquee-track {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.25rem);
+  will-change: transform;
+}
+
+.marquee-track span {
+  font-family: "Syne", "Segoe UI", sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 7vw, 5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.marquee-row.is-outline .marquee-track span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink-muted);
+}
+
+.marquee-track i {
+  flex-shrink: 0;
+  width: clamp(0.7rem, 1.6vw, 1.1rem);
+  height: clamp(0.7rem, 1.6vw, 1.1rem);
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   4. GAMBAR ABOUT: clip reveal saat scroll
+   -------------------------------------------------------------------------- */
+.about-photo {
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   5. TOMBOL KEMBALI KE ATAS
+   -------------------------------------------------------------------------- */
+.back-to-top {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-elevated);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(24px) scale(0.8);
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 0.35s ease,
+    background-color 0.3s ease;
+}
+
+.back-to-top svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s ease;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top:hover svg {
+  transform: translateY(-3px);
+}
+
+/* --------------------------------------------------------------------------
+   6. TOGGLE TEMA: thumb geser + animasi ikon matahari / bulan
+   -------------------------------------------------------------------------- */
+.theme-switcher {
+  position: relative;
+  isolation: isolate;
+  view-transition-name: theme-switcher;
+}
+
+.theme-thumb {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background-color: var(--accent);
+  box-shadow: 0 6px 16px -6px var(--accent);
+  pointer-events: none;
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+    width 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+    background-color 0.4s ease;
+}
+
+.theme-switcher.is-measuring .theme-thumb {
+  transition: none;
+}
+
+.theme-btn {
+  position: relative;
+  z-index: 1;
+}
+
+/* Warna latar dipindah ke thumb */
+.theme-btn[aria-pressed="true"] {
+  background-color: transparent;
+}
+
+/* Ikon matahari: berputar saat aktif */
+.theme-btn[data-theme-choice="light"][aria-pressed="true"] .theme-icon {
+  animation: sun-spin 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ikon bulan: terayun masuk dari bawah */
+.theme-btn[data-theme-choice="dark"][aria-pressed="true"] .theme-icon {
+  animation: moon-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ikon yang tidak aktif: mengecil/keluar */
+.theme-btn[aria-pressed="false"] .theme-icon {
+  transform: scale(0.85) rotate(0deg);
+  opacity: 0.75;
+}
+
+@keyframes sun-spin {
+  0% { transform: rotate(-180deg) scale(0.3); }
+  60% { transform: rotate(25deg) scale(1.3); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes moon-rise {
+  0% { transform: translateY(14px) rotate(-70deg) scale(0.4); }
+  60% { transform: translateY(-3px) rotate(14deg) scale(1.25); }
+  100% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+/* Switcher tetap "hidup" selama view transition (thumb terlihat bergeser) */
+::view-transition-group(theme-switcher),
+::view-transition-old(theme-switcher),
+::view-transition-new(theme-switcher) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(theme-switcher) {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. EFEK PERGANTIAN TEMA (gelombang, ikon, percikan)
+   -------------------------------------------------------------------------- */
+.theme-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.theme-fx__ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid var(--fx-color);
+  box-shadow:
+    inset 0 0 70px 6px var(--fx-glow),
+    0 0 40px 4px var(--fx-glow);
+  will-change: transform, opacity;
+}
+
+.theme-fx__icon {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  color: var(--fx-color);
+  filter: drop-shadow(0 0 14px var(--fx-glow));
+  will-change: transform, opacity;
+}
+
+.theme-fx__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.theme-fx__dot {
+  position: absolute;
+  border-radius: 50%;
+  background-color: var(--fx-color);
+  box-shadow: 0 0 10px var(--fx-glow);
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   8. REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@media not all and (min-width: 0px) /* reduced-motion dinonaktifkan */ {
+  .scroll-progress,
+  .theme-fx,
+  .back-to-top {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .theme-thumb,
+  .theme-btn .theme-icon {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .marquee-track {
+    transform: none !important;
+  }
+}
