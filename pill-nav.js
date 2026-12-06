@@ -129,7 +129,10 @@
       : [
           { label: 'Home', href: '#home', nav: 'home' },
           { label: 'Sosial', href: '#connect', nav: 'connect' },
-          { label: 'About Me', href: '#about', nav: 'about' }
+          { label: 'About Me', href: '#about', nav: 'about' },
+          { label: 'Diplomasi', href: '#diplomasi', nav: 'diplomasi' },
+          { label: 'Margarana', href: '#margarana', nav: 'margarana' },
+          { label: 'Galeri', href: '#galeri', nav: 'galeri' }
         ];
 
     var layout = options.layout || 'split';
@@ -859,7 +862,10 @@
       items: [
         { label: 'Home', href: '#home', nav: 'home' },
         { label: 'Sosial', href: '#connect', nav: 'connect' },
-        { label: 'About Me', href: '#about', nav: 'about' }
+        { label: 'About Me', href: '#about', nav: 'about' },
+        { label: 'Diplomasi', href: '#diplomasi', nav: 'diplomasi' },
+        { label: 'Margarana', href: '#margarana', nav: 'margarana' },
+        { label: 'Galeri', href: '#galeri', nav: 'galeri' }
       ],
       defaultActiveIndex: 0,
       layout: 'split',

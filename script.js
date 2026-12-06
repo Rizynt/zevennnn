@@ -516,7 +516,7 @@
      9. ACTIVE NAV TRACKING
      ------------------------------------------------------------------------ */
   var allNavLinks = document.querySelectorAll('[data-nav]');
-  var sections = ['home', 'connect', 'about']
+  var sections = ['home', 'connect', 'about', 'diplomasi', 'margarana', 'galeri']
     .map(function (id) { return document.getElementById(id); })
     .filter(Boolean);
 
@@ -692,6 +692,241 @@
   }
 
   /* ------------------------------------------------------------------------
+     14. PHOTO LOADING FROM FOTO OBJECT + LIGHTBOX
+     ------------------------------------------------------------------------ */
+  function initPhotoLoading() {
+    if (!window.FOTO || !window.SUMBER) return;
+
+    // Replace all <img data-foto="KEY"> with actual src
+    document.querySelectorAll('img[data-foto]').forEach(function (img) {
+      var key = img.getAttribute('data-foto');
+      if (!key || !FOTO[key]) return;
+      img.src = FOTO[key];
+      img.setAttribute('data-foto-key', key);
+
+      // Error fallback: gray placeholder with same aspect ratio
+      img.addEventListener('error', function () {
+        var wrapper = img.parentElement;
+        if (wrapper && !wrapper.classList.contains('photo-placeholder')) {
+          wrapper.classList.add('photo-placeholder');
+          img.style.display = 'none';
+          var placeholder = document.createElement('div');
+          placeholder.className = 'photo-placeholder-inner';
+          placeholder.style.aspectRatio = '3 / 2';
+          placeholder.style.width = '100%';
+          placeholder.style.display = 'flex';
+          placeholder.style.alignItems = 'center';
+          placeholder.style.justifyContent = 'center';
+          placeholder.style.backgroundColor = 'var(--surface-alt)';
+          placeholder.style.borderRadius = 'inherit';
+          placeholder.style.color = 'var(--ink-muted)';
+          placeholder.style.fontSize = '0.875rem';
+          placeholder.textContent = key;
+          wrapper.insertBefore(placeholder, img.nextSibling);
+        }
+      });
+
+      // Success: add photo-zoom class for hover effect
+      img.addEventListener('load', function () {
+        img.closest('figure, .photo-pair').classList.add('photo-zoom');
+      });
+    });
+
+    // Lightbox
+    var lightbox = document.createElement('div');
+    lightbox.className = 'photo-lightbox';
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-label', 'Pratinjau gambar ukuran penuh');
+    lightbox.innerHTML = '<button class="lightbox-close" aria-label="Tutup pratinjau">&times;</button><img class="lightbox-img" alt="">';
+    document.body.appendChild(lightbox);
+
+    var lightboxImg = lightbox.querySelector('.lightbox-img');
+    var closeBtn = lightbox.querySelector('.lightbox-close');
+
+    function openLightbox(src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || '';
+      lightbox.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('is-open');
+      document.body.style.overflow = '';
+      lightboxImg.src = '';
+    }
+
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest('img[data-foto-key]');
+      if (img) {
+        e.preventDefault();
+        openLightbox(img.src, img.alt);
+      }
+    });
+
+    closeBtn.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+    });
+
+    // Update figcaption sumber from SUMBER
+    document.querySelectorAll('.foto-caption-key').forEach(function (span) {
+      var key = span.getAttribute('data-key');
+      if (key && SUMBER[key]) {
+        span.textContent = SUMBER[key];
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     15. SCROLL REVEAL (IntersectionObserver)
+     ------------------------------------------------------------------------ */
+  function initScrollReveal() {
+    if (prefersReducedMotion.matches) {
+      document.querySelectorAll('[data-reveal]').forEach(function (el) {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+      return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          var delay = parseFloat(el.dataset.revealDelay || '0');
+          var stagger = parseFloat(el.dataset.revealStagger || '0');
+          var index = parseInt(el.dataset.revealIndex || '0', 10);
+          var totalDelay = delay + (stagger * index);
+
+          el.style.transitionDelay = totalDelay + 's';
+          el.classList.add('is-revealed');
+          observer.unobserve(el);
+        }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+
+    // Mark elements for reveal
+    document.querySelectorAll('.timeline-item').forEach(function (item, i) {
+      item.dataset.reveal = 'fade-slide';
+      item.dataset.revealIndex = i;
+      item.dataset.revealStagger = 0.1;
+      observer.observe(item);
+    });
+
+    document.querySelectorAll('.photo-pair, .margarana-copy > *').forEach(function (el, i) {
+      el.dataset.reveal = 'fade-slide';
+      el.dataset.revealIndex = i;
+      el.dataset.revealStagger = 0.08;
+      observer.observe(el);
+    });
+
+    // Section headings
+    document.querySelectorAll('.section-head').forEach(function (head) {
+      head.dataset.reveal = 'fade-slide';
+      observer.observe(head);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     16. TIMELINE LINE DRAWING + DOT POP
+     ------------------------------------------------------------------------ */
+  function initTimelineLine() {
+    if (prefersReducedMotion.matches) return;
+
+    var line = document.querySelector('.timeline-line');
+    var dots = document.querySelectorAll('.timeline-dot');
+    var cards = document.querySelectorAll('.timeline-card');
+
+    if (!line || !dots.length) return;
+
+    var section = document.getElementById('diplomasi');
+    if (!section) return;
+
+    // Use GSAP ScrollTrigger for smooth line drawing
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.to(line, {
+        scaleY: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 80%',
+          end: 'bottom 20%',
+          scrub: 0.5
+        }
+      });
+
+      // Dot pop + card stagger
+      dots.forEach(function (dot, i) {
+        var card = cards[i];
+        gsap.fromTo(dot,
+          { scale: 0, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)',
+            scrollTrigger: {
+              trigger: dot,
+              start: 'top 85%',
+              once: true
+            }
+          }
+        );
+        if (card) {
+          gsap.fromTo(card,
+            { y: 30, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.6,
+              ease: 'power2.out',
+              delay: 0.15,
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 85%',
+                once: true
+              }
+            }
+          );
+        }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     17. PROGRESS BAR
+     ------------------------------------------------------------------------ */
+  function initProgressBar() {
+    var bar = document.getElementById('scroll-progress');
+    if (!bar) return;
+
+    var update = function () {
+      var scrollTop = window.scrollY || document.documentElement.scrollTop;
+      var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      var progress = docHeight > 0 ? scrollTop / docHeight : 0;
+      bar.style.transform = 'scaleX(' + progress + ')';
+    };
+
+    if (window.Lenis && lenisInstance) {
+      lenisInstance.on('scroll', update);
+    } else {
+      window.addEventListener('scroll', update, { passive: true });
+    }
+    update();
+  }
+
+  /* ------------------------------------------------------------------------
+     18. HEADING UNDERLINE REVEAL (word-by-word already in initWordByWordHeadings)
+     ------------------------------------------------------------------------ */
+  // Already handled by initWordByWordHeadings for [data-split-words]
+
+  /* ------------------------------------------------------------------------
      BOOT: Register GSAP plugins, init Lenis, fire animations
      ------------------------------------------------------------------------ */
   function boot() {
@@ -705,6 +940,18 @@
 
     // Anchor links
     initAnchorScroll();
+
+    // Photo loading + lightbox
+    initPhotoLoading();
+
+    // Scroll reveal
+    initScrollReveal();
+
+    // Timeline line drawing
+    initTimelineLine();
+
+    // Progress bar
+    initProgressBar();
 
     // Fire animations
     if (window.gsap && !prefersReducedMotion.matches) {
